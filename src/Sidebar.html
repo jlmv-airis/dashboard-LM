@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f5f6fa; color: #2c3e50; padding: 16px; font-size: 13px; }
+    h1 { font-size: 18px; font-weight: 700; margin-bottom: 16px; color: #1a73e8; }
+    h2 { font-size: 14px; font-weight: 600; margin-bottom: 8px; color: #5f6368; }
+
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .card { background: white; border-radius: 10px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .card .label { font-size: 11px; color: #5f6368; text-transform: uppercase; letter-spacing: 0.5px; }
+    .card .value { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .card .value.green { color: #0f9d58; }
+    .card .value.red { color: #ea4335; }
+    .card .value.blue { color: #1a73e8; }
+    .card .value.orange { color: #f9ab00; }
+
+    .chart-container { background: white; border-radius: 10px; padding: 12px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .chart-container canvas { max-height: 200px; }
+
+    .table-container { background: white; border-radius: 10px; padding: 12px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { background: #1a73e8; color: white; padding: 6px 8px; text-align: left; font-weight: 600; }
+    td { padding: 6px 8px; border-bottom: 1px solid #e8eaed; }
+    tr:hover td { background: #f1f3f4; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+    .badge.completada { background: #e6f4ea; color: #0f9d58; }
+    .badge.pendiente { background: #fef7e0; color: #f9ab00; }
+    .badge.progreso { background: #e8f0fe; color: #1a73e8; }
+    .badge.cancelada { background: #fce8e6; color: #ea4335; }
+    .badge.vencida { background: #fce8e6; color: #ea4335; }
+
+    .filters { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .filters select, .filters input { flex: 1; min-width: 120px; padding: 6px 8px; border: 1px solid #dadce0; border-radius: 6px; font-size: 12px; }
+    .filters button { padding: 6px 12px; background: #1a73e8; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; }
+    .filters button:hover { background: #1557b0; }
+
+    .user-selector { margin-bottom: 16px; }
+    .user-selector select { width: 100%; padding: 8px; border: 1px solid #dadce0; border-radius: 6px; font-size: 13px; }
+
+    .loading { text-align: center; padding: 40px; color: #5f6368; }
+    .loading .spinner { border: 3px solid #e8eaed; border-top: 3px solid #1a73e8; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 0 auto 12px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .welcome { background: linear-gradient(135deg, #1a73e8, #0d47a1); color: white; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+    .welcome h2 { color: white; margin-bottom: 4px; font-size: 16px; }
+    .welcome p { font-size: 12px; opacity: 0.9; }
+  </style>
+</head>
+<body>
+  <div class="welcome">
+    <h2>📊 Dashboard LM</h2>
+    <p id="welcomeUser">Cargando...</p>
+  </div>
+
+  <div class="user-selector" id="adminSelector" style="display:none;">
+    <select id="userFilter" onchange="loadDashboard()">
+      <option value="">Ver todos los usuarios</option>
+    </select>
+  </div>
+
+  <div id="content">
+    <div class="loading">
+      <div class="spinner"></div>
+      Cargando métricas...
+    </div>
+  </div>
+
+  <script>
+    let currentData = null;
+
+    document.addEventListener('DOMContentLoaded', loadDashboard);
+
+    function loadDashboard() {
+      document.getElementById('content').innerHTML = '<div class="loading"><div class="spinner"></div>Cargando métricas...</div>';
+
+      const email = document.getElementById('userFilter')?.value || '';
+      google.script.run
+        .withSuccessHandler(renderDashboard)
+        .withFailureHandler(e => { document.getElementById('content').innerHTML = `<div style="color:red;padding:20px;">Error: ${e.message}</div>`; })
+        .getDashboardData(email);
+    }
+
+    function renderDashboard(data) {
+      currentData = data;
+      document.getElementById('welcomeUser').textContent = `👤 ${data.email} ${data.esAdmin ? '· Admin' : ''}`;
+
+      if (data.esAdmin) {
+        const selector = document.getElementById('adminSelector');
+        selector.style.display = 'block';
+        const select = document.getElementById('userFilter');
+        const currentVal = select.value;
+        select.innerHTML = '<option value="">👥 Todos los usuarios</option>';
+
+        google.script.run
+          .withSuccessHandler(users => {
+            users.forEach(u => {
+              const opt = document.createElement('option');
+              opt.value = u[0];
+              opt.textContent = `${u[1]} (${u[0]})`;
+              select.appendChild(opt);
+            });
+            select.value = currentVal;
+          })
+          .getUsuarios();
+      }
+
+      const t = data.totales;
+      const tbody = data.tareas;
+
+      let html = '';
+
+      html += `<div class="cards">
+        <div class="card"><div class="label">Total Tareas</div><div class="value blue">${t.total}</div></div>
+        <div class="card"><div class="label">Completadas</div><div class="value green">${t.completadas}</div></div>
+        <div class="card"><div class="label">Pendientes</div><div class="value orange">${t.pendientes}</div></div>
+        <div class="card"><div class="label">Vencidas</div><div class="value red">${t.vencidas}</div></div>
+        <div class="card"><div class="label">En Progreso</div><div class="value blue">${t.enProgreso}</div></div>
+        <div class="card"><div class="label">% Cumplimiento</div><div class="value ${data.cumplimiento >= 70 ? 'green' : data.cumplimiento >= 40 ? 'orange' : 'red'}">${data.cumplimiento}%</div></div>
+      </div>`;
+
+      const estadoCounts = {
+        completadas: t.completadas,
+        pendientes: t.pendientes,
+        'en progreso': t.enProgreso,
+        canceladas: t.canceladas,
+        vencidas: t.vencidas
+      };
+
+      html += `<div class="chart-container">
+        <h2>📈 Estado de Tareas</h2>
+        <canvas id="donaChart"></canvas>
+      </div>`;
+
+      if (data.porSemana.length > 0) {
+        html += `<div class="chart-container">
+          <h2>📅 Tareas por Semana</h2>
+          <canvas id="semanaChart"></canvas>
+        </div>`;
+      }
+
+      html += `<div class="table-container">
+        <h2>📋 Detalle de Tareas</h2>
+        <div class="filters">
+          <select id="estadoFilter" onchange="filterTable()"><option value="">Todos los estados</option><option value="Completada">Completada</option><option value="Pendiente">Pendiente</option><option value="En Progreso">En Progreso</option><option value="Vencida">Vencida</option><option value="Cancelada">Cancelada</option></select>
+          <input type="text" id="searchFilter" placeholder="🔍 Buscar..." onkeyup="filterTable()">
+          <button onclick="filterTable()">Filtrar</button>
+        </div>
+        <div style="overflow-x:auto;">
+        <table><thead><tr>`;
+
+      data.headers.forEach(h => { html += `<th>${h}</th>`; });
+      html += `</tr></thead><tbody id="tableBody">`;
+
+      html += `</tbody></table></div></div>`;
+
+      document.getElementById('content').innerHTML = html;
+      renderTable(tbody);
+      renderCharts(data, estadoCounts);
+    }
+
+    function renderTable(data) {
+      const estadoIdx = currentData.headers.indexOf('Estado');
+      const tbody = document.getElementById('tableBody');
+      if (!tbody) return;
+
+      const estadoFilter = document.getElementById('estadoFilter')?.value?.toLowerCase() || '';
+      const searchFilter = document.getElementById('searchFilter')?.value?.toLowerCase() || '';
+
+      let html = '';
+      data.forEach(row => {
+        if (estadoFilter && row[estadoIdx]?.toString()?.toLowerCase() !== estadoFilter &&
+            !(estadoFilter === 'vencida' && row[estadoIdx]?.toString()?.toLowerCase() !== 'completada' && row[estadoIdx]?.toString()?.toLowerCase() !== 'cancelada' && new Date(row[currentData.headers.indexOf('Fecha Entrega')]) < new Date())) {
+          return;
+        }
+
+        if (searchFilter) {
+          let match = false;
+          row.forEach(cell => { if (cell?.toString()?.toLowerCase()?.includes(searchFilter)) match = true; });
+          if (!match) return;
+        }
+
+        html += '<tr>';
+        row.forEach((cell, idx) => {
+          if (idx === estadoIdx) {
+            const estado = cell?.toString()?.toLowerCase() || '';
+            const badgeClass = estado === 'completada' ? 'completada' : estado === 'pendiente' ? 'pendiente' : estado === 'en progreso' ? 'progreso' : estado === 'cancelada' ? 'cancelada' : '';
+            html += `<td><span class="badge ${badgeClass}">${cell || ''}</span></td>`;
+          } else {
+            html += `<td>${cell instanceof Date ? cell.toLocaleDateString() : cell || ''}</td>`;
+          }
+        });
+        html += '</tr>';
+      });
+
+      if (html === '') html = '<tr><td colspan="100" style="text-align:center;padding:20px;color:#5f6368;">Sin resultados</td></tr>';
+      tbody.innerHTML = html;
+    }
+
+    function filterTable() {
+      if (currentData) renderTable(currentData.tareas);
+    }
+
+    function renderCharts(data, estadoCounts) {
+      const donaCtx = document.getElementById('donaChart');
+      if (donaCtx) {
+        new Chart(donaCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Completadas', 'Pendientes', 'En Progreso', 'Canceladas'],
+            datasets: [{
+              data: [estadoCounts.completadas, estadoCounts.pendientes, estadoCounts['en progreso'], estadoCounts.canceladas],
+              backgroundColor: ['#0f9d58', '#f9ab00', '#1a73e8', '#ea4335'],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+              legend: { position: 'bottom', labels: { padding: 12, usePointStyle: true, font: { size: 11 } } }
+            },
+            cutout: '65%'
+          }
+        });
+      }
+
+      const semanaCtx = document.getElementById('semanaChart');
+      if (semanaCtx && data.porSemana.length > 0) {
+        const semanas = data.porSemana.sort((a, b) => a.semana.localeCompare(b.semana));
+        new Chart(semanaCtx, {
+          type: 'bar',
+          data: {
+            labels: semanas.map(s => s.semana),
+            datasets: [
+              { label: 'Total', data: semanas.map(s => s.total), backgroundColor: '#1a73e8', borderRadius: 4 },
+              { label: 'Completadas', data: semanas.map(s => s.completadas), backgroundColor: '#0f9d58', borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, font: { size: 11 } } } },
+            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+          }
+        });
+      }
+    }
+
+    function include(filename) {
+      return HtmlService.createHtmlOutputFromFile(filename).getContent();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f5f6fa; color: #2c3e50; padding: 16px; font-size: 13px; }
+    h1 { font-size: 18px; font-weight: 700; margin-bottom: 16px; color: #1a73e8; }
+    h2 { font-size: 14px; font-weight: 600; margin: 16px 0 8px; color: #5f6368; }
+
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #5f6368; margin-bottom: 4px; }
+    input, select { width: 100%; padding: 8px; border: 1px solid #dadce0; border-radius: 6px; font-size: 13px; }
+
+    .btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .btn-primary { background: #1a73e8; color: white; }
+    .btn-primary:hover { background: #1557b0; }
+    .btn-danger { background: #ea4335; color: white; }
+    .btn-danger:hover { background: #c5221f; }
+    .btn-secondary { background: #e8eaed; color: #3c4043; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+    .usuario-item { background: white; border-radius: 8px; padding: 12px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; justify-content: space-between; align-items: center; }
+    .usuario-info { flex: 1; }
+    .usuario-info .name { font-weight: 600; font-size: 13px; }
+    .usuario-info .meta { font-size: 11px; color: #5f6368; margin-top: 2px; }
+    .usuario-actions { display: flex; gap: 4px; }
+    .usuario-info .badge-admin { display: inline-block; background: #e8f0fe; color: #1a73e8; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; }
+
+    .message { padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; display: none; }
+    .message.success { display: block; background: #e6f4ea; color: #0f9d58; }
+    .message.error { display: block; background: #fce8e6; color: #ea4335; }
+
+    .tabs { display: flex; gap: 4px; margin-bottom: 16px; background: #e8eaed; border-radius: 8px; padding: 4px; }
+    .tab { flex: 1; padding: 8px; text-align: center; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .tab.active { background: white; color: #1a73e8; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+    .tab:not(.active) { color: #5f6368; }
+
+    .import-section { background: white; border-radius: 8px; padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  </style>
+</head>
+<body>
+  <h1>👥 Administrar Usuarios</h1>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('list')">Lista de Usuarios</div>
+    <div class="tab" onclick="showTab('add')">Agregar Usuario</div>
+  </div>
+
+  <div id="message" class="message"></div>
+
+  <div id="tab-list">
+    <div class="import-section">
+      <p style="font-size:12px;color:#5f6368;margin-bottom:8px;">💡 Los usuarios se administran directamente en la pestaña <strong>⚙️ Config</strong> del Sheet. También puedes agregarlos aquí.</p>
+    </div>
+    <div id="usuariosList">
+      <div class="loading" style="text-align:center;padding:20px;color:#5f6368;">Cargando usuarios...</div>
+    </div>
+  </div>
+
+  <div id="tab-add" style="display:none;">
+    <div class="form-group">
+      <label>Correo Electrónico</label>
+      <input type="email" id="userEmail" placeholder="usuario@airis.com">
+    </div>
+    <div class="form-group">
+      <label>Nombre Completo</label>
+      <input type="text" id="userName" placeholder="Nombre del colaborador">
+    </div>
+    <div class="form-group">
+      <label>Es Administrador</label>
+      <select id="userAdmin">
+        <option value="No">No</option>
+        <option value="Sí">Sí</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Equipo / Área</label>
+      <input type="text" id="userTeam" placeholder="Ej: Legal, Compliance, Materialidad">
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="addUsuario()">➕ Agregar Usuario</button>
+      <button class="btn btn-secondary" onclick="showTab('list')">Cancelar</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', loadUsuarios);
+
+    function showTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelector(`.tab[onclick*="${tab}"]`).classList.add('active');
+      document.getElementById('tab-list').style.display = tab === 'list' ? 'block' : 'none';
+      document.getElementById('tab-add').style.display = tab === 'add' ? 'block' : 'none';
+      if (tab === 'list') loadUsuarios();
+    }
+
+    function loadUsuarios() {
+      document.getElementById('usuariosList').innerHTML = '<div class="loading" style="text-align:center;padding:20px;color:#5f6368;">Cargando...</div>';
+      google.script.run
+        .withSuccessHandler(renderUsuarios)
+        .withFailureHandler(e => showMessage('error', e.message))
+        .getUsuarios();
+    }
+
+    function renderUsuarios(usuarios) {
+      if (!usuarios.length) {
+        document.getElementById('usuariosList').innerHTML = '<div style="text-align:center;padding:20px;color:#5f6368;">No hay usuarios registrados. Agrega el primero o edita la pestaña Config directamente.</div>';
+        return;
+      }
+
+      let html = '';
+      usuarios.forEach(u => {
+        html += `<div class="usuario-item">
+          <div class="usuario-info">
+            <div class="name">${u[1]} ${u[2] === 'Sí' ? '<span class="badge-admin">Admin</span>' : ''}</div>
+            <div class="meta">${u[0]} ${u[3] ? '· ' + u[3] : ''}</div>
+          </div>
+          <div class="usuario-actions">
+            <button class="btn btn-sm btn-danger" onclick="eliminarUsuario('${u[0]}')">🗑️</button>
+          </div>
+        </div>`;
+      });
+      document.getElementById('usuariosList').innerHTML = html;
+    }
+
+    function addUsuario() {
+      const email = document.getElementById('userEmail').value.trim();
+      const nombre = document.getElementById('userName').value.trim();
+      const admin = document.getElementById('userAdmin').value;
+      const team = document.getElementById('userTeam').value.trim();
+
+      if (!email || !nombre) { showMessage('error', 'Correo y nombre son obligatorios'); return; }
+
+      google.script.run
+        .withSuccessHandler(() => {
+          showMessage('success', `Usuario "${nombre}" agregado correctamente`);
+          document.getElementById('userEmail').value = '';
+          document.getElementById('userName').value = '';
+          document.getElementById('userTeam').value = '';
+          showTab('list');
+        })
+        .withFailureHandler(e => showMessage('error', e.message))
+        .addUsuario(email, nombre, admin, team);
+    }
+
+    function eliminarUsuario(email) {
+      if (!confirm(`¿Eliminar al usuario ${email}?`)) return;
+
+      google.script.run
+        .withSuccessHandler(() => {
+          showMessage('success', 'Usuario eliminado');
+          loadUsuarios();
+        })
+        .withFailureHandler(e => showMessage('error', e.message))
+        .removeUsuario(email);
+    }
+
+    function showMessage(type, text) {
+      const msg = document.getElementById('message');
+      msg.className = `message ${type}`;
+      msg.textContent = text;
+      setTimeout(() => { msg.style.display = 'none'; }, 3000);
+    }
+  </script>
+</body>
+</html>

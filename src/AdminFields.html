@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f5f6fa; color: #2c3e50; padding: 16px; font-size: 13px; }
+    h1 { font-size: 18px; font-weight: 700; margin-bottom: 16px; color: #1a73e8; }
+    h2 { font-size: 14px; font-weight: 600; margin: 16px 0 8px; color: #5f6368; }
+
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #5f6368; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 8px; border: 1px solid #dadce0; border-radius: 6px; font-size: 13px; }
+    textarea { min-height: 60px; resize: vertical; }
+
+    .btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    .btn-primary { background: #1a73e8; color: white; }
+    .btn-primary:hover { background: #1557b0; }
+    .btn-danger { background: #ea4335; color: white; }
+    .btn-danger:hover { background: #c5221f; }
+    .btn-secondary { background: #e8eaed; color: #3c4043; }
+    .btn-secondary:hover { background: #dadce0; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; }
+
+    .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+    .campo-item { background: white; border-radius: 8px; padding: 12px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; justify-content: space-between; align-items: center; }
+    .campo-info { flex: 1; }
+    .campo-info .name { font-weight: 600; font-size: 13px; }
+    .campo-info .meta { font-size: 11px; color: #5f6368; margin-top: 2px; }
+    .campo-actions { display: flex; gap: 4px; }
+
+    .message { padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; display: none; }
+    .message.success { display: block; background: #e6f4ea; color: #0f9d58; }
+    .message.error { display: block; background: #fce8e6; color: #ea4335; }
+
+    .tabs { display: flex; gap: 4px; margin-bottom: 16px; background: #e8eaed; border-radius: 8px; padding: 4px; }
+    .tab { flex: 1; padding: 8px; text-align: center; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .tab.active { background: white; color: #1a73e8; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+    .tab:not(.active) { color: #5f6368; }
+  </style>
+</head>
+<body>
+  <h1>⚙️ Administrar Campos</h1>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('list')">Lista de Campos</div>
+    <div class="tab" onclick="showTab('add')">Agregar Campo</div>
+  </div>
+
+  <div id="message" class="message"></div>
+
+  <div id="tab-list">
+    <div id="camposList">
+      <div class="loading" style="text-align:center;padding:20px;color:#5f6368;">Cargando campos...</div>
+    </div>
+  </div>
+
+  <div id="tab-add" style="display:none;">
+    <div class="form-group">
+      <label>Nombre del Campo</label>
+      <input type="text" id="campoNombre" placeholder="Ej: Horas Reales">
+    </div>
+    <div class="form-group">
+      <label>Tipo de Dato</label>
+      <select id="campoTipo">
+        <option value="texto">Texto</option>
+        <option value="numero">Número</option>
+        <option value="fecha">Fecha</option>
+        <option value="lista">Lista desplegable</option>
+        <option value="booleano">Sí / No</option>
+      </select>
+    </div>
+    <div class="form-group" id="valoresGroup" style="display:none;">
+      <label>Valores permitidos (separados por coma)</label>
+      <textarea id="campoValores" placeholder="Ej: Alta, Media, Baja"></textarea>
+    </div>
+    <div class="form-group">
+      <label>
+        <input type="checkbox" id="campoRequerido" checked>
+        Campo requerido
+      </label>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" onclick="addCampo()">➕ Agregar Campo</button>
+      <button class="btn btn-secondary" onclick="showTab('list')">Cancelar</button>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('campoTipo').addEventListener('change', function() {
+      document.getElementById('valoresGroup').style.display = this.value === 'lista' ? 'block' : 'none';
+    });
+
+    document.addEventListener('DOMContentLoaded', loadCampos);
+
+    function showTab(tab) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelector(`.tab[onclick*="${tab}"]`).classList.add('active');
+      document.getElementById('tab-list').style.display = tab === 'list' ? 'block' : 'none';
+      document.getElementById('tab-add').style.display = tab === 'add' ? 'block' : 'none';
+      if (tab === 'list') loadCampos();
+    }
+
+    function loadCampos() {
+      document.getElementById('camposList').innerHTML = '<div class="loading" style="text-align:center;padding:20px;color:#5f6368;">Cargando...</div>';
+      google.script.run
+        .withSuccessHandler(renderCampos)
+        .withFailureHandler(e => showMessage('error', e.message))
+        .getCampos();
+    }
+
+    function renderCampos(campos) {
+      if (!campos.length) {
+        document.getElementById('camposList').innerHTML = '<div style="text-align:center;padding:20px;color:#5f6368;">No hay campos configurados. Agrega el primero.</div>';
+        return;
+      }
+
+      let html = '';
+      campos.forEach(c => {
+        const tipoLabels = { texto: '📝 Texto', numero: '🔢 Número', fecha: '📅 Fecha', lista: '📋 Lista', booleano: '✅ Sí/No' };
+        html += `<div class="campo-item">
+          <div class="campo-info">
+            <div class="name">${c[0]}</div>
+            <div class="meta">${tipoLabels[c[1]] || c[1]} ${c[3] === 'Sí' ? '· Requerido' : ''} ${c[2] ? '· Valores: ' + c[2] : ''}</div>
+          </div>
+          <div class="campo-actions">
+            <button class="btn btn-sm btn-secondary" onclick="editarCampo('${c[0]}')">✏️</button>
+            <button class="btn btn-sm btn-danger" onclick="eliminarCampo('${c[0]}')">🗑️</button>
+          </div>
+        </div>`;
+      });
+      document.getElementById('camposList').innerHTML = html;
+    }
+
+    function addCampo() {
+      const nombre = document.getElementById('campoNombre').value.trim();
+      const tipo = document.getElementById('campoTipo').value;
+      const valores = document.getElementById('campoValores').value.trim();
+      const requerido = document.getElementById('campoRequerido').checked ? 'Sí' : 'No';
+
+      if (!nombre) { showMessage('error', 'El nombre del campo es obligatorio'); return; }
+
+      google.script.run
+        .withSuccessHandler(() => {
+          showMessage('success', `Campo "${nombre}" agregado correctamente`);
+          document.getElementById('campoNombre').value = '';
+          document.getElementById('campoValores').value = '';
+          showTab('list');
+        })
+        .withFailureHandler(e => showMessage('error', e.message))
+        .addCampo(nombre, tipo, valores, requerido);
+    }
+
+    function eliminarCampo(nombre) {
+      if (!confirm(`¿Eliminar el campo "${nombre}"? Los datos de esta columna se perderán.`)) return;
+
+      google.script.run
+        .withSuccessHandler(() => {
+          showMessage('success', `Campo "${nombre}" eliminado`);
+          loadCampos();
+        })
+        .withFailureHandler(e => showMessage('error', e.message))
+        .removeCampo(nombre);
+    }
+
+    function editarCampo(nombre) {
+      google.script.run
+        .withSuccessHandler(campos => {
+          const campo = campos.find(c => c[0] === nombre);
+          if (!campo) return;
+
+          document.getElementById('campoNombre').value = campo[0];
+          document.getElementById('campoTipo').value = campo[1];
+          document.getElementById('campoValores').value = campo[2];
+          document.getElementById('campoRequerido').checked = campo[3] === 'Sí';
+          document.getElementById('valoresGroup').style.display = campo[1] === 'lista' ? 'block' : 'none';
+
+          showTab('add');
+        })
+        .getCampos();
+    }
+
+    function showMessage(type, text) {
+      const msg = document.getElementById('message');
+      msg.className = `message ${type}`;
+      msg.textContent = text;
+      setTimeout(() => { msg.style.display = 'none'; }, 3000);
+    }
+  </script>
+</body>
+</html>
