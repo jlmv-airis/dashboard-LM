@@ -2,67 +2,151 @@
 <html>
 <head>
   <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: rgba(255,255,255,0.85);
+      --card-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      --text-primary: #1d1d1f;
+      --text-secondary: #86868b;
+      --accent-blue: #0071e3;
+      --accent-red: #ff3b30;
+      --accent-green: #34c759;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f5f6fa; color: #2c3e50; padding: 16px; font-size: 13px; }
-    h1 { font-size: 18px; font-weight: 700; margin-bottom: 16px; color: #1a73e8; }
-    h2 { font-size: 14px; font-weight: 600; margin: 16px 0 8px; color: #5f6368; }
+    body {
+      font-family: var(--font); background: var(--bg); color: var(--text-primary);
+      padding: 16px; font-size: 13px;
+      line-height: 1.47059; letter-spacing: -0.022em;
+      -webkit-font-smoothing: antialiased;
+    }
 
-    .form-group { margin-bottom: 12px; }
-    label { display: block; font-size: 12px; font-weight: 600; color: #5f6368; margin-bottom: 4px; }
-    input, select, textarea { width: 100%; padding: 8px; border: 1px solid #dadce0; border-radius: 6px; font-size: 13px; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    .animate { animation: fadeIn 0.3s ease both; }
+    .animate-up { animation: slideUp 0.4s cubic-bezier(0.25,0.1,0.25,1) both; }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: 20px; font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+    h2 {
+      font-family: var(--font-display);
+      font-size: 14px; font-weight: 600;
+      margin: 16px 0 8px;
+      color: var(--text-secondary);
+    }
+
+    .tabs {
+      display: flex; gap: 4px; margin-bottom: 16px;
+      background: rgba(0,0,0,0.04); border-radius: 10px; padding: 3px;
+    }
+    .tab {
+      flex: 1; padding: 8px 12px; text-align: center; border-radius: 8px;
+      cursor: pointer; font-size: 12px; font-weight: 600;
+      transition: all 0.2s ease;
+      color: var(--text-secondary);
+    }
+    .tab.active { background: white; color: var(--accent-blue); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .tab:hover:not(.active) { color: var(--text-primary); }
+
+    .form-group { margin-bottom: 14px; }
+    label {
+      display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary);
+      margin-bottom: 4px; letter-spacing: 0.01em;
+    }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px;
+      border: 1px solid rgba(0,0,0,0.08); border-radius: var(--radius-sm);
+      font-size: 13px; font-family: var(--font);
+      background: white; color: var(--text-primary);
+      transition: border-color 0.2s ease;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent-blue); }
     textarea { min-height: 60px; resize: vertical; }
 
-    .btn { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
-    .btn-primary { background: #1a73e8; color: white; }
-    .btn-primary:hover { background: #1557b0; }
-    .btn-danger { background: #ea4335; color: white; }
-    .btn-danger:hover { background: #c5221f; }
-    .btn-secondary { background: #e8eaed; color: #3c4043; }
-    .btn-secondary:hover { background: #dadce0; }
-    .btn-sm { padding: 4px 8px; font-size: 11px; }
+    .btn {
+      padding: 10px 18px; border: none; border-radius: var(--radius-sm);
+      cursor: pointer; font-size: 13px; font-weight: 600;
+      font-family: var(--font);
+      transition: all 0.2s cubic-bezier(0.25,0.1,0.25,1);
+    }
+    .btn-primary { background: var(--accent-blue); color: white; }
+    .btn-primary:hover { background: #0077ed; transform: translateY(-1px); }
+    .btn-danger { background: var(--accent-red); color: white; }
+    .btn-danger:hover { opacity: 0.85; transform: translateY(-1px); }
+    .btn-secondary { background: rgba(0,0,0,0.06); color: var(--text-primary); }
+    .btn-secondary:hover { background: rgba(0,0,0,0.10); }
+    .btn-sm { padding: 6px 10px; font-size: 11px; }
 
     .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 
-    .campo-item { background: white; border-radius: 8px; padding: 12px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; justify-content: space-between; align-items: center; }
-    .campo-info { flex: 1; }
-    .campo-info .name { font-weight: 600; font-size: 13px; }
-    .campo-info .meta { font-size: 11px; color: #5f6368; margin-top: 2px; }
-    .campo-actions { display: flex; gap: 4px; }
+    .item {
+      background: white; border-radius: var(--radius-md);
+      padding: 12px 14px; margin-bottom: 8px;
+      box-shadow: var(--card-shadow);
+      display: flex; justify-content: space-between; align-items: center;
+      animation: slideUp 0.35s cubic-bezier(0.25,0.1,0.25,1) both;
+    }
+    .item-info { flex: 1; min-width: 0; }
+    .item-info .name { font-weight: 600; font-size: 13px; }
+    .item-info .meta { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+    .item-actions { display: flex; gap: 4px; flex-shrink: 0; }
 
-    .message { padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; font-size: 12px; display: none; }
-    .message.success { display: block; background: #e6f4ea; color: #0f9d58; }
-    .message.error { display: block; background: #fce8e6; color: #ea4335; }
+    .message {
+      padding: 10px 14px; border-radius: var(--radius-sm);
+      margin-bottom: 12px; font-size: 12px; display: none;
+      animation: fadeIn 0.2s ease;
+    }
+    .message.success { display: block; background: #e8f5e9; color: #1b5e20; }
+    .message.error { display: block; background: #fce4ec; color: #b71c1c; }
 
-    .tabs { display: flex; gap: 4px; margin-bottom: 16px; background: #e8eaed; border-radius: 8px; padding: 4px; }
-    .tab { flex: 1; padding: 8px; text-align: center; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
-    .tab.active { background: white; color: #1a73e8; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
-    .tab:not(.active) { color: #5f6368; }
+    .chip {
+      display: inline-block;
+      background: rgba(0,113,227,0.08);
+      color: var(--accent-blue);
+      padding: 2px 8px; border-radius: 12px;
+      font-size: 10px; font-weight: 600;
+    }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.08); border-radius: 4px; }
   </style>
 </head>
 <body>
-  <h1>⚙️ Administrar Campos</h1>
+  <h1 class="animate">Campos</h1>
 
   <div class="tabs">
-    <div class="tab active" onclick="showTab('list')">Lista de Campos</div>
-    <div class="tab" onclick="showTab('add')">Agregar Campo</div>
+    <div class="tab active" onclick="showTab('list')">Lista</div>
+    <div class="tab" onclick="showTab('add')" id="addTabBtn">Agregar</div>
   </div>
 
   <div id="message" class="message"></div>
 
   <div id="tab-list">
+    <p style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;">
+      Los campos definen las columnas de <strong>Tareas</strong>. El admin puede agregar, editar o eliminar campos.
+    </p>
     <div id="camposList">
-      <div class="loading" style="text-align:center;padding:20px;color:#5f6368;">Cargando campos...</div>
+      <div style="text-align:center;padding:24px;color:var(--text-secondary);">Cargando…</div>
     </div>
   </div>
 
   <div id="tab-add" style="display:none;">
     <div class="form-group">
-      <label>Nombre del Campo</label>
+      <label>Nombre del campo</label>
       <input type="text" id="campoNombre" placeholder="Ej: Horas Reales">
     </div>
     <div class="form-group">
-      <label>Tipo de Dato</label>
+      <label>Tipo de dato</label>
       <select id="campoTipo">
         <option value="texto">Texto</option>
         <option value="numero">Número</option>
@@ -76,13 +160,13 @@
       <textarea id="campoValores" placeholder="Ej: Alta, Media, Baja"></textarea>
     </div>
     <div class="form-group">
-      <label>
-        <input type="checkbox" id="campoRequerido" checked>
+      <label style="flex-direction:row;align-items:center;gap:6px;display:flex;">
+        <input type="checkbox" id="campoRequerido" checked style="width:auto;">
         Campo requerido
       </label>
     </div>
     <div class="actions">
-      <button class="btn btn-primary" onclick="addCampo()">➕ Agregar Campo</button>
+      <button class="btn btn-primary" onclick="addCampo()">Agregar campo</button>
       <button class="btn btn-secondary" onclick="showTab('list')">Cancelar</button>
     </div>
   </div>
@@ -91,19 +175,19 @@
     document.getElementById('campoTipo').addEventListener('change', function() {
       document.getElementById('valoresGroup').style.display = this.value === 'lista' ? 'block' : 'none';
     });
-
     document.addEventListener('DOMContentLoaded', loadCampos);
 
     function showTab(tab) {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      document.querySelector(`.tab[onclick*="${tab}"]`).classList.add('active');
+      const tabs = document.querySelectorAll('.tab');
+      tabs[tab === 'list' ? 0 : 1].classList.add('active');
       document.getElementById('tab-list').style.display = tab === 'list' ? 'block' : 'none';
       document.getElementById('tab-add').style.display = tab === 'add' ? 'block' : 'none';
       if (tab === 'list') loadCampos();
     }
 
     function loadCampos() {
-      document.getElementById('camposList').innerHTML = '<div class="loading" style="text-align:center;padding:20px;color:#5f6368;">Cargando...</div>';
+      document.getElementById('camposList').innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-secondary);">Cargando…</div>';
       google.script.run
         .withSuccessHandler(renderCampos)
         .withFailureHandler(e => showMessage('error', e.message))
@@ -112,23 +196,20 @@
 
     function renderCampos(campos) {
       if (!campos.length) {
-        document.getElementById('camposList').innerHTML = '<div style="text-align:center;padding:20px;color:#5f6368;">No hay campos configurados. Agrega el primero.</div>';
+        document.getElementById('camposList').innerHTML = '<div style="text-align:center;padding:24px;color:#aeaeb2;">No hay campos. Agrega el primero.</div>';
         return;
       }
-
+      const labels = { texto: 'Texto', numero: 'Número', fecha: 'Fecha', lista: 'Lista', booleano: 'Sí/No' };
       let html = '';
       campos.forEach(c => {
-        const tipoLabels = { texto: '📝 Texto', numero: '🔢 Número', fecha: '📅 Fecha', lista: '📋 Lista', booleano: '✅ Sí/No' };
-        html += `<div class="campo-item">
-          <div class="campo-info">
-            <div class="name">${c[0]}</div>
-            <div class="meta">${tipoLabels[c[1]] || c[1]} ${c[3] === 'Sí' ? '· Requerido' : ''} ${c[2] ? '· Valores: ' + c[2] : ''}</div>
-          </div>
-          <div class="campo-actions">
-            <button class="btn btn-sm btn-secondary" onclick="editarCampo('${c[0]}')">✏️</button>
-            <button class="btn btn-sm btn-danger" onclick="eliminarCampo('${c[0]}')">🗑️</button>
-          </div>
-        </div>`;
+        html += '<div class="item">' +
+          '<div class="item-info"><div class="name">' + escHtml(c[0]) + '</div>' +
+          '<div class="meta">' + (labels[c[1]] || c[1]) +
+          (c[3] === 'Sí' ? ' · Requerido' : '') +
+          (c[2] ? ' · ' + escHtml(c[2]) : '') + '</div></div>' +
+          '<div class="item-actions">' +
+          '<button class="btn btn-sm btn-secondary" onclick="editarCampo(\'' + escJs(c[0]) + '\')">✏️</button>' +
+          '<button class="btn btn-sm btn-danger" onclick="eliminarCampo(\'' + escJs(c[0]) + '\')">🗑️</button></div></div>';
       });
       document.getElementById('camposList').innerHTML = html;
     }
@@ -137,56 +218,44 @@
       const nombre = document.getElementById('campoNombre').value.trim();
       const tipo = document.getElementById('campoTipo').value;
       const valores = document.getElementById('campoValores').value.trim();
-      const requerido = document.getElementById('campoRequerido').checked ? 'Sí' : 'No';
-
-      if (!nombre) { showMessage('error', 'El nombre del campo es obligatorio'); return; }
-
+      const req = document.getElementById('campoRequerido').checked ? 'Sí' : 'No';
+      if (!nombre) { showMessage('error', 'El nombre es obligatorio'); return; }
       google.script.run
-        .withSuccessHandler(() => {
-          showMessage('success', `Campo "${nombre}" agregado correctamente`);
-          document.getElementById('campoNombre').value = '';
-          document.getElementById('campoValores').value = '';
-          showTab('list');
-        })
+        .withSuccessHandler(() => { showMessage('success', 'Campo "' + nombre + '" agregado'); document.getElementById('campoNombre').value = ''; document.getElementById('campoValores').value = ''; showTab('list'); })
         .withFailureHandler(e => showMessage('error', e.message))
-        .addCampo(nombre, tipo, valores, requerido);
+        .addCampo(nombre, tipo, valores, req);
     }
 
-    function eliminarCampo(nombre) {
-      if (!confirm(`¿Eliminar el campo "${nombre}"? Los datos de esta columna se perderán.`)) return;
-
+    function eliminarCampo(n) {
+      if (!confirm('¿Eliminar "' + n + '"? Los datos de esta columna se perderán.')) return;
       google.script.run
-        .withSuccessHandler(() => {
-          showMessage('success', `Campo "${nombre}" eliminado`);
-          loadCampos();
-        })
+        .withSuccessHandler(() => { showMessage('success', 'Campo eliminado'); loadCampos(); })
         .withFailureHandler(e => showMessage('error', e.message))
-        .removeCampo(nombre);
+        .removeCampo(n);
     }
 
-    function editarCampo(nombre) {
+    function editarCampo(n) {
       google.script.run
-        .withSuccessHandler(campos => {
-          const campo = campos.find(c => c[0] === nombre);
-          if (!campo) return;
-
-          document.getElementById('campoNombre').value = campo[0];
-          document.getElementById('campoTipo').value = campo[1];
-          document.getElementById('campoValores').value = campo[2];
-          document.getElementById('campoRequerido').checked = campo[3] === 'Sí';
-          document.getElementById('valoresGroup').style.display = campo[1] === 'lista' ? 'block' : 'none';
-
+        .withSuccessHandler(function(campos) {
+          const c = campos.find(x => x[0] === n);
+          if (!c) return;
+          document.getElementById('campoNombre').value = c[0];
+          document.getElementById('campoTipo').value = c[1];
+          document.getElementById('campoValores').value = c[2];
+          document.getElementById('campoRequerido').checked = c[3] === 'Sí';
+          document.getElementById('valoresGroup').style.display = c[1] === 'lista' ? 'block' : 'none';
           showTab('add');
         })
         .getCampos();
     }
 
     function showMessage(type, text) {
-      const msg = document.getElementById('message');
-      msg.className = `message ${type}`;
-      msg.textContent = text;
-      setTimeout(() => { msg.style.display = 'none'; }, 3000);
+      const m = document.getElementById('message');
+      m.className = 'message ' + type; m.textContent = text;
+      setTimeout(() => { m.style.display = 'none'; }, 3000);
     }
+    function escHtml(s) { return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function escJs(s) { return (s || '').replace(/'/g, "\\'").replace(/"/g, '\\"'); }
   </script>
 </body>
 </html>

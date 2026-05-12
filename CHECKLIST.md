@@ -58,4 +58,5 @@
 
 | Fecha | Fase | Avance |
 |---|---|---|
-| 11/05/2026 | Fase 1-5 | Código fuente completo. Pendiente: crear Sheet + deploy con clasp |
+| 11/05/2026 | Fase 1-5 | Código fuente completo. Sheet creado, clasp conectado, Web App publicada |
+| 12/05/2026 | Fase 3-5 | Web App URL guardada en Config, diálogo clickable, showWebAppUrl corregido |
