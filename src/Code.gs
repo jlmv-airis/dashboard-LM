@@ -8,6 +8,7 @@ const SHEET_NAMES = {
 const CONFIG_RANGES = {
   USUARIOS_START: 1,
   USUARIOS_HEADERS: ['Email', 'Nombre', 'Rol Admin', 'Equipo/Área'],
+  WEBAPP_URL_ROW: 5,
   CAMPOS_START: 8,
   CAMPOS_HEADERS: ['Nombre Campo', 'Tipo', 'Valores Permitidos', 'Requerido']
 };
@@ -22,6 +23,7 @@ function onOpen() {
   menu.addItem('👥 Administrar Usuarios', 'showAdminUsers');
   menu.addSeparator();
   menu.addItem('🔄 Sincronizar Configuración', 'syncConfig');
+  menu.addItem('🔗 Guardar URL de la Web App', 'promptSaveWebAppUrl');
   menu.addItem('🚀 Publicar Web App', 'showDeployInstructions');
   menu.addToUi();
 }
@@ -56,6 +58,10 @@ function setupConfigSheet() {
   config.getRange('B2').setValue('Admin');
   config.getRange('C2').setValue('Sí');
   config.getRange('D2').setValue('Dirección');
+
+  config.getRange('A' + CONFIG_RANGES.WEBAPP_URL_ROW).setValue('🌐 Web App URL');
+  config.getRange('A' + CONFIG_RANGES.WEBAPP_URL_ROW).setFontWeight('bold').setFontColor('#1a73e8');
+  config.getRange('B' + CONFIG_RANGES.WEBAPP_URL_ROW).setValue('https://script.google.com/a/macros/airis-ae.com.mx/s/AKfycbxLKwBuQ91Ln5C4q23OZt4qGxMxmug5ZuoQhraf4w218yY5om8z8TQsitUt-Ys2YfA/exec');
   const camposIniciales = [
     ['Título', 'texto', '', 'Sí'],
     ['Responsable', 'lista', '', 'Sí'],
@@ -119,12 +125,54 @@ function showAdminUsers() {
   );
 }
 
+function getWebAppUrl() {
+  try {
+    const config = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAMES.CONFIG);
+    const url = config.getRange('B' + CONFIG_RANGES.WEBAPP_URL_ROW).getValue();
+    return url && url.toString().startsWith('http') ? url.toString().trim() : '';
+  } catch (e) {
+    return '';
+  }
+}
+
 function showWebAppUrl() {
-  const url = ScriptApp.getService().getUrl();
+  let url = getWebAppUrl();
+  if (!url) url = ScriptApp.getService().getUrl();
   if (url) {
-    SpreadsheetApp.getUi().alert('🌐 Dashboard LM\n\nAbre esta URL en el navegador:\n' + url);
+    const html = HtmlService.createHtmlOutput(
+      '<html><body style="font-family:sans-serif;text-align:center;padding:24px;">' +
+      '<h2 style="color:#1a73e8;">🌐 Dashboard LM</h2>' +
+      '<p style="margin:16px 0;">Abre el Dashboard en una ventana aparte:</p>' +
+      '<a href="' + url + '" target="_blank" ' +
+      'style="display:inline-block;padding:12px 24px;background:#1a73e8;color:white;' +
+      'text-decoration:none;border-radius:8px;font-weight:600;">' +
+      '📊 Abrir Dashboard</a>' +
+      '<p style="margin-top:16px;font-size:12px;color:#5f6368;">' +
+      'O copia esta URL:<br><code style="font-size:11px;">' + url + '</code></p>' +
+      '</body></html>'
+    ).setWidth(420).setHeight(220);
+    SpreadsheetApp.getUi().showModalDialog(html, 'Dashboard LM - Web App');
   } else {
-    SpreadsheetApp.getUi().alert('🚀 No está publicado\n\nVe a Extensiones → Apps Script\nClick en "Implementar" → "Nueva implementación"\nTipo: Web App\nEjecutar como: Yo\nAcceso: Cualquier usuario en tu dominio');
+    SpreadsheetApp.getUi().alert('🚀 No hay URL configurada.\n\n1. Publica la Web App (Implementar → Nueva implementación)\n2. Guarda la URL con "🔗 Guardar URL de la Web App"');
+  }
+}
+
+function promptSaveWebAppUrl() {
+  const ui = SpreadsheetApp.getUi();
+  const result = ui.prompt('🔗 Guardar URL de la Web App', 'Pega la URL completa de la Web App:', ui.ButtonSet.OK_CANCEL);
+  if (result.getSelectedButton() === ui.Button.OK) {
+    const url = result.getResponseText().trim();
+    if (url.startsWith('http')) {
+      try {
+        const config = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAMES.CONFIG);
+        config.getRange('B' + CONFIG_RANGES.WEBAPP_URL_ROW).setValue(url);
+        ui.alert('✅ URL guardada correctamente.');
+      } catch (e) {
+        ui.alert('❌ Error al guardar: ' + e.message);
+      }
+    } else {
+      ui.alert('❌ La URL debe empezar con http');
+    }
   }
 }
 
