@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
     :root {
-      --bg: #f5f5f7;
-      --surface: rgba(255,255,255,0.85);
-      --card-shadow: 0 2px 12px rgba(0,0,0,0.06);
-      --text-primary: #1d1d1f;
-      --text-secondary: #86868b;
-      --accent-blue: #0071e3;
-      --accent-red: #ff3b30;
-      --accent-green: #34c759;
-      --radius-sm: 8px;
+      --bg: #050509;
+      --card-bg: #111116;
+      --card-border: #1C1C22;
+      --text-primary: #E3DDD7;
+      --text-secondary: #A39D98;
+      --text-tertiary: #6E6E73;
+      --accent-blue: #3D89FF;
+      --accent-red: #FF3B30;
+      --accent-green: #34C759;
+      --radius-sm: 6px;
       --radius-md: 12px;
       --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
       --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
@@ -33,28 +34,28 @@
 
     h1 {
       font-family: var(--font-display);
-      font-size: 20px; font-weight: 700;
+      font-size: 18px; font-weight: 700;
       letter-spacing: -0.03em;
       margin-bottom: 16px;
     }
 
     .tabs {
       display: flex; gap: 4px; margin-bottom: 16px;
-      background: rgba(0,0,0,0.04); border-radius: 10px; padding: 3px;
+      background: rgba(255,255,255,0.04); border-radius: 10px; padding: 3px;
     }
     .tab {
-      flex: 1; padding: 8px 12px; text-align: center; border-radius: 8px;
+      flex: 1; padding: 7px 12px; text-align: center; border-radius: 8px;
       cursor: pointer; font-size: 12px; font-weight: 600;
       transition: all 0.2s ease;
       color: var(--text-secondary);
     }
-    .tab.active { background: white; color: var(--accent-blue); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .tab.active { background: var(--card-bg); color: var(--accent-blue); border: 1px solid var(--card-border); }
     .tab:hover:not(.active) { color: var(--text-primary); }
 
     .info-card {
-      background: white; border-radius: var(--radius-md);
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
       padding: 12px 14px; margin-bottom: 12px;
-      box-shadow: var(--card-shadow);
       font-size: 12px; color: var(--text-secondary); line-height: 1.5;
     }
 
@@ -64,45 +65,53 @@
       margin-bottom: 4px; letter-spacing: 0.01em;
     }
     input, select {
-      width: 100%; padding: 10px 12px;
-      border: 1px solid rgba(0,0,0,0.08); border-radius: var(--radius-sm);
+      width: 100%; padding: 9px 12px;
+      border: 1px solid var(--card-border); border-radius: var(--radius-sm);
       font-size: 13px; font-family: var(--font);
-      background: white; color: var(--text-primary);
+      background: var(--card-bg); color: var(--text-primary);
       transition: border-color 0.2s ease;
     }
     input:focus, select:focus { outline: none; border-color: var(--accent-blue); }
+    input::placeholder { color: var(--text-tertiary); }
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%236E6E73' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 28px;
+    }
 
     .btn {
-      padding: 10px 18px; border: none; border-radius: var(--radius-sm);
+      padding: 9px 18px; border: none; border-radius: var(--radius-sm);
       cursor: pointer; font-size: 13px; font-weight: 600;
       font-family: var(--font);
       transition: all 0.2s cubic-bezier(0.25,0.1,0.25,1);
     }
     .btn-primary { background: var(--accent-blue); color: white; }
-    .btn-primary:hover { background: #0077ed; transform: translateY(-1px); }
-    .btn-danger { background: var(--accent-red); color: white; }
-    .btn-danger:hover { opacity: 0.85; transform: translateY(-1px); }
-    .btn-secondary { background: rgba(0,0,0,0.06); color: var(--text-primary); }
-    .btn-secondary:hover { background: rgba(0,0,0,0.10); }
-    .btn-sm { padding: 6px 10px; font-size: 11px; }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-danger { background: rgba(255,59,48,0.15); color: var(--accent-red); }
+    .btn-danger:hover { background: rgba(255,59,48,0.25); transform: translateY(-1px); }
+    .btn-secondary { background: rgba(255,255,255,0.06); color: var(--text-secondary); }
+    .btn-secondary:hover { background: rgba(255,255,255,0.10); color: var(--text-primary); }
+    .btn-sm { padding: 5px 8px; font-size: 11px; }
 
     .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 
     .item {
-      background: white; border-radius: var(--radius-md);
+      background: var(--card-bg); border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
       padding: 12px 14px; margin-bottom: 8px;
-      box-shadow: var(--card-shadow);
       display: flex; justify-content: space-between; align-items: center;
       animation: slideUp 0.35s cubic-bezier(0.25,0.1,0.25,1) both;
     }
     .item-info { flex: 1; min-width: 0; }
-    .item-info .name { font-weight: 600; font-size: 13px; }
-    .item-info .meta { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+    .item-info .name { font-weight: 600; font-size: 13px; color: var(--text-primary); }
+    .item-info .meta { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
     .item-actions { display: flex; gap: 4px; flex-shrink: 0; }
 
     .chip-admin {
       display: inline-block;
-      background: rgba(0,113,227,0.08);
+      background: rgba(61,137,255,0.12);
       color: var(--accent-blue);
       padding: 1px 6px; border-radius: 4px;
       font-size: 10px; font-weight: 600;
@@ -113,12 +122,12 @@
       margin-bottom: 12px; font-size: 12px; display: none;
       animation: fadeIn 0.2s ease;
     }
-    .message.success { display: block; background: #e8f5e9; color: #1b5e20; }
-    .message.error { display: block; background: #fce4ec; color: #b71c1c; }
+    .message.success { display: block; background: rgba(52,199,89,0.12); color: var(--accent-green); }
+    .message.error { display: block; background: rgba(255,59,48,0.12); color: var(--accent-red); }
 
     ::-webkit-scrollbar { width: 4px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.08); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 4px; }
   </style>
 </head>
 <body>
@@ -133,10 +142,10 @@
 
   <div id="tab-list">
     <div class="info-card">
-      💡 Los usuarios se administran en la pestaña <strong>Config</strong> del Sheet. También puedes agregarlos aquí.
+      💡 Los usuarios se administran en la pestaña <strong style="color:var(--text-primary)">Config</strong> del Sheet. También puedes agregarlos aquí.
     </div>
     <div id="usuariosList">
-      <div style="text-align:center;padding:24px;color:var(--text-secondary);">Cargando…</div>
+      <div style="text-align:center;padding:24px;color:var(--text-tertiary);">Cargando…</div>
     </div>
   </div>
 
@@ -179,7 +188,7 @@
     }
 
     function loadUsuarios() {
-      document.getElementById('usuariosList').innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-secondary);">Cargando…</div>';
+      document.getElementById('usuariosList').innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-tertiary);">Cargando…</div>';
       google.script.run
         .withSuccessHandler(renderUsuarios)
         .withFailureHandler(e => showMessage('error', e.message))
@@ -188,7 +197,7 @@
 
     function renderUsuarios(usuarios) {
       if (!usuarios.length) {
-        document.getElementById('usuariosList').innerHTML = '<div style="text-align:center;padding:24px;color:#aeaeb2;">No hay usuarios. Agrega el primero.</div>';
+        document.getElementById('usuariosList').innerHTML = '<div style="text-align:center;padding:24px;color:var(--text-tertiary);">No hay usuarios. Agrega el primero.</div>';
         return;
       }
       let html = '';

@@ -6,22 +6,21 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #f5f5f7;
-      --surface: rgba(255,255,255,0.82);
-      --surface-border: rgba(255,255,255,0.95);
-      --card-shadow: 0 2px 12px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04);
-      --card-hover: 0 4px 24px rgba(0,0,0,0.10);
-      --text-primary: #1d1d1f;
-      --text-secondary: #86868b;
-      --text-tertiary: #aeaeb2;
-      --accent-blue: #0071e3;
-      --accent-green: #34c759;
-      --accent-red: #ff3b30;
-      --accent-orange: #ff9500;
-      --accent-purple: #af52de;
-      --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
+      --bg: #050509;
+      --card-bg: #111116;
+      --card-border: #1C1C22;
+      --text-primary: #E3DDD7;
+      --text-secondary: #A39D98;
+      --text-tertiary: #6E6E73;
+      --accent-blue: #3D89FF;
+      --accent-green: #34C759;
+      --accent-red: #FF3B30;
+      --accent-orange: #FF9500;
+      --accent-purple: #AF52DE;
+      --accent-amber: #DDC393;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
       --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif;
       --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
     }
@@ -38,60 +37,106 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
     @keyframes slideUp {
-      from { opacity: 0; transform: translateY(16px); }
+      from { opacity: 0; transform: translateY(12px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    @keyframes scaleIn {
-      from { opacity: 0; transform: scale(0.92); }
-      to { opacity: 1; transform: scale(1); }
-    }
-    .animate-in { animation: fadeIn 0.4s cubic-bezier(0.25,0.1,0.25,1) both; }
-    .animate-up { animation: slideUp 0.5s cubic-bezier(0.25,0.1,0.25,1) both; }
-    .animate-scale { animation: scaleIn 0.35s cubic-bezier(0.25,0.1,0.25,1) both; }
-
+    .animate-in { animation: fadeIn 0.35s cubic-bezier(0.25,0.1,0.25,1) both; }
+    .animate-up { animation: slideUp 0.45s cubic-bezier(0.25,0.1,0.25,1) both; }
     .stagger-1 { animation-delay: 0.05s; }
     .stagger-2 { animation-delay: 0.1s; }
     .stagger-3 { animation-delay: 0.15s; }
     .stagger-4 { animation-delay: 0.2s; }
     .stagger-5 { animation-delay: 0.25s; }
 
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 4px; }
+
     .header {
-      background: rgba(255,255,255,0.85);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid rgba(0,0,0,0.06);
-      padding: 18px 20px 14px;
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--card-border);
+      padding: 16px 16px 12px;
       position: sticky;
       top: 0;
       z-index: 10;
-      animation: fadeIn 0.3s ease both;
     }
     .header h1 {
       font-family: var(--font-display);
-      font-size: 20px;
+      font-size: 17px;
       font-weight: 700;
-      letter-spacing: -0.03em;
+      letter-spacing: -0.025em;
       color: var(--text-primary);
       margin-bottom: 2px;
     }
+    .header .header-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
     .header p {
-      font-size: 12px;
-      color: var(--text-secondary);
+      font-size: 11px;
+      color: var(--text-tertiary);
       font-weight: 400;
     }
 
-    .scroll { padding: 12px 16px 24px; }
-    .section-label {
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(61,137,255,0.1);
+      color: var(--accent-blue);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .user-pill::before {
+      content: '';
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      flex-shrink: 0;
+    }
+
+    .admin-selector {
+      margin-top: 8px;
+    }
+    .admin-selector select {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      background: var(--card-bg);
       font-size: 11px;
+      font-family: var(--font);
+      color: var(--text-primary);
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%236E6E73' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 26px;
+    }
+    .admin-selector select:focus { outline: none; border-color: var(--accent-blue); }
+
+    .scroll { padding: 10px 12px 20px; }
+
+    .section-label {
+      font-size: 10px;
       font-weight: 600;
-      color: var(--text-secondary);
+      color: var(--text-tertiary);
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      padding: 16px 4px 8px;
+      padding: 14px 4px 6px;
     }
 
     .cards {
@@ -100,28 +145,25 @@
       gap: 8px;
     }
     .card {
-      background: var(--surface);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255,255,255,0.7);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
       border-radius: var(--radius-md);
-      padding: 14px 12px;
-      box-shadow: var(--card-shadow);
-      transition: all 0.3s cubic-bezier(0.25,0.1,0.25,1);
+      padding: 12px 10px;
+      transition: all 0.2s cubic-bezier(0.25,0.1,0.25,1);
       cursor: default;
     }
-    .card:hover { box-shadow: var(--card-hover); transform: translateY(-1px); }
+    .card:hover { border-color: rgba(255,255,255,0.08); }
     .card .label {
-      font-size: 10px;
-      font-weight: 500;
-      color: var(--text-secondary);
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--text-tertiary);
       text-transform: uppercase;
       letter-spacing: 0.05em;
       margin-bottom: 4px;
     }
     .card .value {
       font-family: var(--font-display);
-      font-size: 22px;
+      font-size: 20px;
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.1;
@@ -131,191 +173,156 @@
     .card .value.blue { color: var(--accent-blue); }
     .card .value.orange { color: var(--accent-orange); }
     .card .value.purple { color: var(--accent-purple); }
-    .card .trend {
-      font-size: 10px;
-      color: var(--text-tertiary);
-      margin-top: 2px;
-    }
+    .card .value.amber { color: var(--accent-amber); }
 
     .chart-card {
-      background: var(--surface);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255,255,255,0.7);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
       border-radius: var(--radius-md);
-      padding: 16px;
-      margin-bottom: 12px;
-      box-shadow: var(--card-shadow);
+      padding: 14px;
+      margin-bottom: 10px;
     }
     .chart-card h3 {
       font-family: var(--font-display);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       color: var(--text-primary);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       letter-spacing: -0.01em;
     }
-    .chart-card canvas { max-height: 180px; }
+    .chart-card canvas { max-height: 170px; }
 
     .table-card {
-      background: var(--surface);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255,255,255,0.7);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
       border-radius: var(--radius-md);
-      padding: 16px;
-      box-shadow: var(--card-shadow);
+      padding: 14px;
     }
-    .table-card h3 {
+    .table-card .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .table-card .table-header h3 {
       font-family: var(--font-display);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       letter-spacing: -0.01em;
-      margin-bottom: 12px;
+      color: var(--text-primary);
     }
 
-    .filters { display: flex; gap: 6px; margin-bottom: 12px; }
-    .filters select {
+    .filters { display: flex; gap: 6px; }
+    .filters select, .filters input {
       flex: 1;
       padding: 6px 8px;
-      border: 1px solid rgba(0,0,0,0.08);
+      border: 1px solid var(--card-border);
       border-radius: var(--radius-sm);
-      background: white;
-      font-size: 12px;
+      background: var(--card-bg);
+      font-size: 11px;
       font-family: var(--font);
       color: var(--text-primary);
+    }
+    .filters select {
       appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%2386868b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%236E6E73' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 8px center;
-      padding-right: 26px;
+      padding-right: 24px;
     }
-    .filters select:focus { outline: none; border-color: var(--accent-blue); }
-    .filters input {
-      flex: 1;
-      padding: 6px 10px;
-      border: 1px solid rgba(0,0,0,0.08);
-      border-radius: var(--radius-sm);
-      font-size: 12px;
-      font-family: var(--font);
-      background: white;
-    }
-    .filters input:focus { outline: none; border-color: var(--accent-blue); }
+    .filters select:focus, .filters input:focus { outline: none; border-color: var(--accent-blue); }
+    .filters input::placeholder { color: var(--text-tertiary); }
 
-    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 11px; }
     th {
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 600;
-      color: var(--text-secondary);
+      color: var(--text-tertiary);
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      padding: 8px 6px;
+      padding: 7px 6px;
       text-align: left;
-      border-bottom: 1px solid rgba(0,0,0,0.06);
+      border-bottom: 1px solid var(--card-border);
       position: sticky;
       top: 0;
-      background: rgba(255,255,255,0.9);
+      background: var(--card-bg);
     }
-    td { padding: 8px 6px; border-bottom: 1px solid rgba(0,0,0,0.04); }
+    td { padding: 7px 6px; border-bottom: 1px solid rgba(255,255,255,0.03); color: var(--text-secondary); }
     tr:last-child td { border-bottom: none; }
-    tr:hover td { background: rgba(0,113,227,0.04); }
+    tr:hover td { background: rgba(255,255,255,0.02); }
 
     .badge {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 20px;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 600;
       letter-spacing: -0.01em;
     }
-    .badge.completada { background: #e8f5e9; color: #1b5e20; }
-    .badge.pendiente { background: #fff8e1; color: #e65100; }
-    .badge.progreso { background: #e3f2fd; color: #0d47a1; }
-    .badge.cancelada { background: #fce4ec; color: #b71c1c; }
-    .badge.vencida { background: #fce4ec; color: #b71c1c; }
-
-    .user-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(0,113,227,0.08);
-      color: var(--accent-blue);
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 11px;
-      font-weight: 500;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-    .user-pill::before {
-      content: '';
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent-blue);
-      flex-shrink: 0;
-    }
-
-    .admin-selector {
-      margin-top: 10px;
-    }
-    .admin-selector select {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid rgba(0,0,0,0.08);
-      border-radius: var(--radius-sm);
-      background: white;
-      font-size: 12px;
-      font-family: var(--font);
-      color: var(--text-primary);
-      appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%2386868b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 10px center;
-      padding-right: 28px;
-    }
-    .admin-selector select:focus { outline: none; border-color: var(--accent-blue); }
+    .badge.completada { background: rgba(52,199,89,0.12); color: var(--accent-green); }
+    .badge.pendiente { background: rgba(255,149,0,0.12); color: var(--accent-orange); }
+    .badge.progreso { background: rgba(61,137,255,0.12); color: var(--accent-blue); }
+    .badge.cancelada { background: rgba(255,59,48,0.12); color: var(--accent-red); }
+    .badge.vencida { background: rgba(255,59,48,0.12); color: var(--accent-red); }
 
     .loading {
       text-align: center;
-      padding: 48px 20px;
+      padding: 40px 16px;
     }
     .loading .spinner {
-      width: 24px;
-      height: 24px;
-      border: 2.5px solid rgba(0,0,0,0.06);
+      width: 22px; height: 22px;
+      border: 2px solid rgba(255,255,255,0.06);
       border-top-color: var(--accent-blue);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
-      margin: 0 auto 14px;
+      margin: 0 auto 12px;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .loading p { color: var(--text-secondary); font-size: 13px; }
+    .loading p { color: var(--text-tertiary); font-size: 12px; }
 
     .empty-state {
       text-align: center;
-      padding: 32px 16px;
+      padding: 28px 12px;
       color: var(--text-tertiary);
     }
-    .empty-state .icon { font-size: 32px; margin-bottom: 8px; }
-    .empty-state p { font-size: 13px; }
+    .empty-state .icon { font-size: 28px; margin-bottom: 6px; opacity: 0.4; }
+    .empty-state p { font-size: 12px; }
 
-    ::-webkit-scrollbar { width: 4px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.08); border-radius: 4px; }
+    .insight-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .insight-card h4 {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+    .insight-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      font-size: 11px;
+    }
+    .insight-row .il { color: var(--text-secondary); }
+    .insight-row .iv { color: var(--text-primary); font-weight: 500; }
   </style>
 </head>
 <body>
   <div class="header">
     <h1>Dashboard LM</h1>
-    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px;">
+    <div class="header-row">
       <span class="user-pill" id="welcomeUser">Cargando...</span>
     </div>
     <div class="admin-selector" id="adminSelector" style="display:none;">
       <select id="userFilter" onchange="loadDashboard()">
-        <option value="">Ver todos los usuarios</option>
+        <option value="">👥 Todos los usuarios</option>
       </select>
     </div>
   </div>
@@ -387,6 +394,9 @@
         data.cumplimiento >= 70 ? 'green' : data.cumplimiento >= 40 ? 'orange' : 'red', 'stagger-5');
       html += '</div>';
 
+      // Charts
+      html += '<div class="section-label animate-up stagger-2">Gráficas</div>';
+
       html += '<div class="chart-card animate-up stagger-2">' +
         '<h3>Estado de Tareas</h3><canvas id="donaChart"></canvas></div>';
 
@@ -395,16 +405,31 @@
           '<h3>Tareas por Semana</h3><canvas id="semanaChart"></canvas></div>';
       }
 
+      // Insights
+      if (data.porPrioridad) {
+        const prio = data.porPrioridad;
+        const pt = (prio.Alta||0)+(prio.Media||0)+(prio.Baja||0)||1;
+        html += '<div class="insight-card animate-up stagger-3"><h4>Por Prioridad</h4>';
+        html += '<div class="insight-row"><span class="il">Alta</span><span class="iv" style="color:var(--accent-red)">'+(prio.Alta||0)+'</span></div>';
+        html += '<div class="insight-row"><span class="il">Media</span><span class="iv" style="color:var(--accent-orange)">'+(prio.Media||0)+'</span></div>';
+        html += '<div class="insight-row"><span class="il">Baja</span><span class="iv" style="color:var(--accent-green)">'+(prio.Baja||0)+'</span></div>';
+        html += '</div>';
+      }
+
+      // Table
+      html += '<div class="section-label animate-up stagger-4">Tareas</div>';
+
       html += '<div class="table-card animate-up stagger-4">' +
-        '<h3>Detalle de Tareas</h3>' +
+        '<div class="table-header">' +
+        '<h3>Detalle</h3>' +
         '<div class="filters">' +
         '<select id="estadoFilter" onchange="filterTable()">' +
         '<option value="">Todos</option><option value="Completada">Completada</option>' +
         '<option value="Pendiente">Pendiente</option><option value="En Progreso">En Progreso</option>' +
         '<option value="Vencida">Vencida</option><option value="Cancelada">Cancelada</option></select>' +
         '<input type="text" id="searchFilter" placeholder="Buscar…" onkeyup="filterTable()">' +
-        '</div>' +
-        '<div style="overflow-x:auto;max-height:280px;overflow-y:auto;">' +
+        '</div></div>' +
+        '<div style="overflow-x:auto;max-height:260px;overflow-y:auto;">' +
         '<table><thead><tr>';
 
       data.headers.forEach(h => { html += '<th>' + h + '</th>'; });
@@ -448,7 +473,7 @@
         row.forEach((cell, idx) => {
           if (idx === estadoIdx) {
             const e = cell?.toString()?.toLowerCase() || '';
-            const cls = e === 'completada' ? 'completada' : e === 'pendiente' ? 'pendiente' : e === 'en progreso' ? 'progreso' : e === 'cancelada' ? 'cancelada' : '';
+            const cls = e === 'completada' ? 'completada' : e === 'pendiente' ? 'pendiente' : e === 'en progreso' ? 'progreso' : e === 'cancelada' ? 'cancelada' : 'pendiente';
             html += '<td><span class="badge ' + cls + '">' + (cell || '') + '</span></td>';
           } else {
             html += '<td>' + (cell instanceof Date ? cell.toLocaleDateString() : cell || '') + '</td>';
@@ -456,7 +481,7 @@
         });
         html += '</tr>';
       });
-      if (!html) html = '<tr><td colspan="100" style="text-align:center;padding:16px;color:#aeaeb2;">Sin resultados</td></tr>';
+      if (!html) html = '<tr><td colspan="100" style="text-align:center;padding:16px;color:var(--text-tertiary);">Sin resultados</td></tr>';
       tbody.innerHTML = html;
     }
 
@@ -473,7 +498,7 @@
             labels: ['Completadas', 'Pendientes', 'En Progreso', 'Canceladas'],
             datasets: [{
               data: [data.totales.completadas, data.totales.pendientes, data.totales.enProgreso, data.totales.canceladas],
-              backgroundColor: ['#34c759', '#ff9500', '#0071e3', '#ff3b30'],
+              backgroundColor: ['#34c759', '#ff9500', '#3d89ff', '#ff3b30'],
               borderWidth: 0
             }]
           },
@@ -482,7 +507,7 @@
             maintainAspectRatio: true,
             cutout: '72%',
             plugins: {
-              legend: { position: 'bottom', labels: { padding: 14, usePointStyle: true, font: { size: 11, family: '-apple-system' } } }
+              legend: { position: 'bottom', labels: { padding: 12, usePointStyle: true, color: '#A39D98', font: { size: 11, family: '-apple-system' } } }
             }
           }
         }));
@@ -496,17 +521,17 @@
           data: {
             labels: ss.map(s => s.semana),
             datasets: [
-              { label: 'Total', data: ss.map(s => s.total), backgroundColor: '#0071e3', borderRadius: 6, borderSkipped: false },
-              { label: 'Completadas', data: ss.map(s => s.completadas), backgroundColor: '#34c759', borderRadius: 6, borderSkipped: false }
+              { label: 'Total', data: ss.map(s => s.total), backgroundColor: '#3D89FF', borderRadius: 4, borderSkipped: false },
+              { label: 'Completadas', data: ss.map(s => s.completadas), backgroundColor: '#34C759', borderRadius: 4, borderSkipped: false }
             ]
           },
           options: {
             responsive: true,
             maintainAspectRatio: true,
-            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, font: { size: 11, family: '-apple-system' } } } },
+            plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, color: '#A39D98', font: { size: 11, family: '-apple-system' } } } },
             scales: {
-              y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 10 } }, grid: { color: 'rgba(0,0,0,0.04)' } },
-              x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+              y: { beginAtZero: true, ticks: { stepSize: 1, color: '#6E6E73', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+              x: { grid: { display: false }, ticks: { color: '#6E6E73', font: { size: 10 } } }
             }
           }
         }));
