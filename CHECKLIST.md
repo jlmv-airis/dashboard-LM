@@ -13,9 +13,10 @@
 
 - [x] ✅ Código base completo (Code.gs, Config.gs, Dashboard.gs)
 - [x] ✅ Sidebars HTML completos (Sidebar.html, AdminFields.html, AdminUsers.html)
-- [ ] ⬜ **Pendiente manual**: Crear el Google Sheet con 4 pestañas
-- [ ] ⬜ **Pendiente manual**: Ejecutar setupSheet() en Apps Script
-- [ ] ⬜ **Pendiente manual**: Conectar clasp y subir el código
+- [x] ✅ Google Sheet creado con 4 pestañas
+- [x] ✅ setupSheet() ejecutado
+- [x] ✅ Código subido a Apps Script vía clasp
+- [x] ✅ Menú Dashboard LM funcionando
 
 ## Fase 2 — Sidebar: Administración de Campos
 
@@ -39,15 +40,17 @@
 
 - [x] ✅ onEditTarea: detecta cambios y registra en Log
 - [x] ✅ Captura fecha de cierre al marcar "Completada"
-- [ ] ⬜ **Pendiente manual**: Instalar triggers en Apps Script (onEdit → onEditTarea)
+- [x] ✅ Trigger instalado (onEdit → onEditTarea)
 
 ## Fase 5 — Control de Acceso y Pulido
 
 - [x] ✅ Segmentación por email (usuarios ven solo sus tareas)
 - [x] ✅ Admin panel con selector de usuario
 - [x] ✅ Protección: solo admin ve datos de otros
-- [ ] ⬜ **Pendiente manual**: Pruebas con usuarios reales
-- [ ] ⬜ **Pendiente manual**: Proteger rangos en el Sheet
+- [x] ✅ Web App publicada y funcionando
+- [x] ✅ URL: https://script.google.com/a/macros/airis-ae.com.mx/s/AKfycbxLKwBuQ91Ln5C4q23OZt4qGxMxmug5ZuoQhraf4w218yY5om8z8TQsitUt-Ys2YfA/exec
+- [ ] ⬜ Pruebas con usuarios reales
+- [ ] ⬜ Proteger rangos en el Sheet
 
 ---
 

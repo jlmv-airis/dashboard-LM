@@ -1,4 +1,5 @@
 function getDashboardData(email) {
+  if (!email) email = getCurrentUserEmail();
   const esAdmin = isAdmin(email);
   const tareas = esAdmin ? getTodasTareas() : getTareasByUser(email);
   const campos = getCampos();
